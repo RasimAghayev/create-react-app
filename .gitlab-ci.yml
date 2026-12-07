@@ -1,7 +1,67 @@
 stages:
-  - validate
+  - install
+  - build
+  - test
+  - lint
 
-validate:
-  image: alpine:3.20
+variables:
+  NODE_VERSION: "16"
+  CI: "true"
+
+cache:
+  key: ${CI_COMMIT_REF_SLUG}
+  paths:
+    - node_modules/
+    - packages/*/node_modules/
+    - .npm/
+
+install:
+  stage: install
+  image: node:16-alpine
   script:
-    - echo CI_VALIDATION_OK
+    - npm ci --prefer-offline
+  artifacts:
+    paths:
+      - node_modules/
+      - packages/*/node_modules/
+    expire_in: 1 hour
+
+build:
+  stage: build
+  image: node:16-alpine
+  needs: [install]
+  script:
+    - npm run build
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "merge_request_event"
+
+integration-test:
+  stage: test
+  image: node:16-alpine
+  needs: [install]
+  script:
+    - npm i -g yarn
+    - npm run test:integration
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "merge_request_event"
+
+lint:
+  stage: lint
+  image: node:16-alpine
+  needs: [install]
+  script:
+    - npm run alex
+    - npm run prettier -- --list-different
+    - npm run eslint -- --max-warnings 0
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "merge_request_event"
+
+e2e-simple:
+  stage: test
+  image: node:16-alpine
+  needs: [build]
+  script:
+    - npm run e2e
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "merge_request_event"
+  allow_failure: true
