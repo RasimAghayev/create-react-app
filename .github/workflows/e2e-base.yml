@@ -25,7 +25,7 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: 'npm'
       - name: Install
-        run: npm ci --prefer-offline
+        run: npm install --prefer-offline
       - name: Initialize Global Git config
         run: |
           git config --global core.autocrlf false
