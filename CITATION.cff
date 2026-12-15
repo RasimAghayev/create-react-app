@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "create-react-app"
+abstract: "Set up a modern web app by running one command."
+type: software
+authors:
+  - family-names: "Aghayev"
+    given-names: "Rasim"
+repository-code: "https://github.com/RasimAghayev/create-react-app"
+license: MIT
+version: "0.1.0"
+date-released: "2026-12-15"
+keywords: []
